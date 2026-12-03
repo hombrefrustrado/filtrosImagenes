@@ -5,7 +5,7 @@ import TratamientoImagenes as ti
 import numpy as np
 from PIL import Image
 
-def cargarImagen(path:str):
+def cargarImagen(path:str) -> np.array:
     if not os.path.isfile(path):
         raise FileNotFoundError("No se encontro ese archivo en esa ruta.")
     
@@ -15,22 +15,22 @@ def cargarImagen(path:str):
     return imagen_array
 
 def ponerArchivo():
-    nombre = input("Indica con el siguiente formato nombre_del_archivo.extensión: ")
-    ruta = os.path.join(os.getcwd(),"imagenes")
-    return cargarImagen(ruta,nombre)
+    path = input("Indica la ruta de la imagen: ")
+    if not os.path.isfile(path):
+        raise FileNotFoundError("Archivo no encontrado")
+    return cargarImagen(path)
 
-def guardarImagen(imagen):
-    if imagen is not None:
-        nombre_guardar = input("Introduce el nombre para guardar la imagen (incluye la extensión, por ejemplo: salida.png): ")
-        ruta_guardar = os.path.join(os.getcwd(), "imagenes", nombre_guardar)
-        if imagen.ndim == 2:
-            Image.fromarray(imagen, 'L').save(ruta_guardar)
-        else:
-            Image.fromarray(imagen).save(ruta_guardar)
-        print(f"Imagen guardada en {ruta_guardar}")
+def guardarImagen(imagen:str,ruta_guardar:str) -> None:
+    if imagen is None:
+        raise ValueError("No hay ninguna imagen para guardar")
+    if len(ruta_guardar.split('/')) != 1 and not os.path.exists('/'.join(ruta_guardar.split('/')[:-1])):
+        raise ValueError("Path inexistente")
+    if imagen.ndim == 2:
+        Image.fromarray(imagen, 'L').save(ruta_guardar)
     else:
-        print("No hay ninguna imagen editada para guardar.")
-
+        Image.fromarray(imagen).save(ruta_guardar)
+    print(f"Imagen guardada en {ruta_guardar}")
+    
 def mostrar_imagen(img) -> None:
     Image.fromarray(img).show()
 
@@ -80,7 +80,8 @@ def modo_interactivo() -> None:
             case 1:
                 imagen = ponerArchivo()
             case 2:
-                guardarImagen(imagen_editada)
+                nombre_guardar = input("Introduce el nombre y ruta para guardar la imagen (incluye la extensión, por ejemplo: salida.png): ")
+                guardarImagen(imagen_editada, nombre_guardar)
             case 3:
                 imagen_editada = ti.convertir_a_gris(imagen)
                 Image.fromarray(imagen_editada, 'L').show(title="Escala de Grises")
@@ -154,7 +155,8 @@ def ejecutar_cli(args: argparse.Namespace)->None:
     
     if args.show:
         mostrar_imagen(img)
-
+    if args.output:
+        guardarImagen(img)
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Herramienta de procesamiento de imagenes (CLI y modo interactivo)"
